@@ -68,6 +68,7 @@ export const ROLE_NAMES = [
   "pwk-tracing-reviewer",
   "pwk-smell-reviewer",
   "pwk-hazard-reviewer",
+  "pwk-design-reviewer",
 ] as const;
 
 const REVIEWER_ROLES = ROLE_NAMES.filter((role) => role !== "pwk-recon-scout");

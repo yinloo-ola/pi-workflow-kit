@@ -221,13 +221,14 @@ describe("R3 unchanged package contracts", () => {
     expect(packed.has("extensions/workflow-guard.ts")).toBe(true);
   });
 
-  it("keeps five provider-neutral read-only roles packaged and providers optional", () => {
+  it("keeps six provider-neutral read-only roles packaged and providers optional", () => {
     const roles = [
       "pwk-recon-scout",
       "pwk-spec-reviewer",
       "pwk-tracing-reviewer",
       "pwk-smell-reviewer",
       "pwk-hazard-reviewer",
+      "pwk-design-reviewer",
     ];
     expect([...ROLE_NAMES]).toEqual(roles);
     expect([...packed].filter((path) => /^agents\/[^/]+\.md$/.test(path)).sort()).toEqual(

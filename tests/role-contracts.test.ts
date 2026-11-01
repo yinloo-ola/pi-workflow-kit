@@ -22,6 +22,8 @@ describe("packet discipline", () => {
 describe("shared conduct block", () => {
   const REVIEWERS = ["pwk-spec-reviewer", "pwk-tracing-reviewer", "pwk-smell-reviewer", "pwk-hazard-reviewer"];
   const HEADING = "## Your checklist";
+  const DISCIPLINE_START = "## Authority boundary";
+  const PER_ROLE_INPUTS = "## Working from";
 
   it("should open all four reviewer bodies with a byte-identical conduct block", () => {
     const blocks = REVIEWERS.map((name) => {
@@ -35,8 +37,24 @@ describe("shared conduct block", () => {
     expect(blocks[0]).toBe(blocks[3]);
   });
 
+  it("should share the discipline portion across every reviewer, with per-role inputs after it", () => {
+    // The discipline portion (authority boundary + reporting contract) is one shared
+    // block; each role's input section (packet vs design doc) is sanctioned to differ.
+    const disciplines = [...REVIEWERS, "pwk-design-reviewer"].map((name) => {
+      const { body } = readRole(name);
+      const start = body.indexOf(DISCIPLINE_START);
+      const end = body.indexOf(PER_ROLE_INPUTS);
+      expect(start, name).toBeGreaterThan(-1);
+      expect(end, name).toBeGreaterThan(start);
+      return body.slice(start, end);
+    });
+    for (const block of disciplines.slice(1)) {
+      expect(block).toBe(disciplines[0]);
+    }
+  });
+
   it("should place each role checklist after the conduct block", () => {
-    for (const name of REVIEWERS) {
+    for (const name of [...REVIEWERS, "pwk-design-reviewer"]) {
       const { body } = readRole(name);
       const tail = body.slice(body.indexOf(HEADING) + HEADING.length);
       expect(tail.trim().length, name).toBeGreaterThan(40);
@@ -65,7 +83,7 @@ describe("spec-reviewer coverage table", () => {
 
 describe("role resource hints", () => {
   it("should ship max_turns 40 on judgment roles", () => {
-    for (const name of ["pwk-spec-reviewer", "pwk-tracing-reviewer"]) {
+    for (const name of ["pwk-spec-reviewer", "pwk-tracing-reviewer", "pwk-design-reviewer"]) {
       const { frontmatter } = readRole(name);
       expect(frontmatter, name).toMatch(/^max_turns: 40$/m);
       expect(frontmatter, name).not.toMatch(/^model: \S/m);

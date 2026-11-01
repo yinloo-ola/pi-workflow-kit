@@ -66,7 +66,7 @@ describe("/pwk-setup fast-model personalization", () => {
     const afterFirst = FAST_PAIR.map((n) => readFileSync(rolePath(projectRoot, n), "utf8"));
     await command?.handler("--fast-model m1", createCommandContext(projectRoot, notifications));
     expect(FAST_PAIR.map((n) => readFileSync(rolePath(projectRoot, n), "utf8"))).toEqual(afterFirst);
-    expect(notifications.join("\n")).toMatch(/0 installed, 5 skipped/);
+    expect(notifications.join("\n")).toMatch(new RegExp(`0 installed, ${ROLE_NAMES.length} skipped`));
   });
 
   it("auto-updates hint-only deltas without --force", async () => {
