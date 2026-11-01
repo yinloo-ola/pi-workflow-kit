@@ -9,7 +9,7 @@ import { applyFastModelHint } from "../extensions/workflow-guard";
 describe("/pwk-setup fast-model personalization", () => {
   const FAST_PAIR = ["pwk-smell-reviewer", "pwk-hazard-reviewer"];
   const JUDGMENT_PAIR = ["pwk-spec-reviewer", "pwk-tracing-reviewer"];
-  const ALL_REVIEWERS = [...JUDGMENT_PAIR, ...FAST_PAIR];
+  const ALL_REVIEWERS = [...JUDGMENT_PAIR, ...FAST_PAIR, "pwk-design-reviewer"];
   let harness: ReturnType<typeof createExtensionHarness>;
 
   beforeEach(async () => {
@@ -43,19 +43,21 @@ describe("/pwk-setup fast-model personalization", () => {
     for (const name of FAST_PAIR) {
       expect(readFileSync(rolePath(projectRoot, name), "utf8"), name).toMatch(/^model: mimo2\.5flash$/m);
     }
-    for (const name of [...JUDGMENT_PAIR, "pwk-recon-scout"]) {
+    for (const name of [...JUDGMENT_PAIR, "pwk-design-reviewer", "pwk-recon-scout"]) {
       expect(readFileSync(rolePath(projectRoot, name), "utf8"), name).not.toMatch(/^model: \S/m);
     }
   });
 
-  it("applies the fast model to all four reviewers with --all-roles", async () => {
+  it("applies the fast model to all five reviewers with --all-roles", async () => {
     const projectRoot = mkdtempSync(join(tmpdir(), "pwk-fast-"));
+    const notifications: string[] = [];
     const command = harness.commands.get("pwk-setup");
-    await command?.handler("--fast-model m2 --all-roles", createCommandContext(projectRoot));
+    await command?.handler("--fast-model m2 --all-roles", createCommandContext(projectRoot, notifications));
     for (const name of ALL_REVIEWERS) {
       expect(readFileSync(rolePath(projectRoot, name), "utf8"), name).toMatch(/^model: m2$/m);
     }
     expect(readFileSync(rolePath(projectRoot, "pwk-recon-scout"), "utf8")).not.toMatch(/^model: \S/m);
+    expect(notifications.join("\n")).toMatch(new RegExp(`all ${ALL_REVIEWERS.length} reviewers`));
   });
 
   it("is substitution-aware idempotent on re-run with the same choice", async () => {

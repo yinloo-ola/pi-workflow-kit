@@ -1,6 +1,6 @@
 # Design review protocol
 
-Read before running brainstorm step 8. This reference owns the main-agent side: the spawn ladder, the resolve loop, the unavailable record. The reviewer’s contract is `agents/pwk-design-reviewer.md` — self-contained, so a provider spawns it without this skill loaded.
+Read before running brainstorm step 8. This reference owns the main-agent side: the spawn ladder, the resolve loop, the unavailable record. The reviewer’s contract is the `pwk-design-reviewer` role file — self-contained, so a provider spawns it without this skill loaded.
 
 ## Spawn ladder
 

@@ -627,7 +627,7 @@ export default function (pi: ExtensionAPI) {
         if (result.skipped.length > 0) parts.push(`${result.skipped.length} skipped`);
         if (force) parts.push("forced conflicts replaced");
         if (hint) {
-          const scope = hint.allRoles ? "all four reviewers" : "smell+hazard reviewers";
+          const scope = hint.allRoles ? `all ${REVIEWER_ROLES.length} reviewers` : "smell+hazard reviewers";
           parts.push(`fast model ${hint.model} (${scope})`);
         }
         ctx.ui.notify(`${parts.join(", ")}. Providers may require /reload to discover updated roles.`, "info");
