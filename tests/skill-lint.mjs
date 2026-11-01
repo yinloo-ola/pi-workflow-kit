@@ -1597,6 +1597,7 @@ console.log("skill word budgets:");
     // achieved floor, and a file that grows past it fails by name and count.
     ["pwk-brainstorming/SKILL.md", 2430],
     ["pwk-brainstorming/references/design-format.md", 1439],
+    ["pwk-brainstorming/references/design-review.md", 401],
     ["pwk-brainstorming/references/umbrella.md", 303],
     ["pwk-code-review/SKILL.md", 1098],
     ["pwk-executing-tasks/SKILL.md", 3173],
