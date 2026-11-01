@@ -46,7 +46,8 @@ type DelegationRole =
   | 'pwk-spec-reviewer'
   | 'pwk-tracing-reviewer'
   | 'pwk-smell-reviewer'
-  | 'pwk-hazard-reviewer';
+  | 'pwk-hazard-reviewer'
+  | 'pwk-design-reviewer';
 
 type DelegationRequest = {
   operation: DelegationOperation;
@@ -100,6 +101,8 @@ Scout: unavailable — inline recon used.
 ```
 
 For feature review, successful delegated reports remain usable. A failed or timed-out role is retried or performed inline. The host does not report a complete review while a required role has neither a delegated result nor an inline result.
+
+The design review (brainstorm step 8) diverges deliberately: its value is context the author lacks, so it is never performed inline. Its ladder is a compatible provider, then any generic subagent capability carrying the role file as framing, then record `Design review: unavailable` with the enumeration result and proceed to human approval. See `skills/pwk-brainstorming/references/design-review.md`.
 
 ## Provider discovery and selection
 

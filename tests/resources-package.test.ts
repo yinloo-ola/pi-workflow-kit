@@ -28,6 +28,7 @@ const SKILLS = [
 const REQUIRED_RESOURCES = [
   "pwk-brainstorming/references/umbrella.md",
   "pwk-brainstorming/references/design-format.md",
+  "pwk-brainstorming/references/design-review.md",
   "pwk-brainstorming/scripts/validate-design.mjs",
   "pwk-executing-tasks/references/progress-format.md",
   "pwk-executing-tasks/references/resume.md",
