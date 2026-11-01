@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-11-01
+
+### Added
+
+- **Fresh-context design review closes brainstorm (step 8).** Non-trivial designs get one review of the written design doc by a new canonical role, `pwk-design-reviewer` — six checks (probe-ability, unstated assumptions, missing edge/error cases, internal consistency, code grounding, slicing), numbered findings with a `blocker | gap | note` severity. Findings resolve with the human — fix (edit + re-validate), reject (`(rejected: …)` in Key decisions), defer (human-set tags only); one round, re-review on request; the approval gate closes the phase. Umbrella leaves are reviewed when written, so later slices are checked against implemented predecessors.
+- **Spawn-or-skip delegation for the design review** (ADR 0013): the ladder is a compatible provider with the installed role, then any generic subagent capability framing the role file (installed copy, else the packaged one), then a recorded `Design review: unavailable` with the enumeration result — never an inline pass. A failed, empty, or truncated report is a failed spawn (retry once). The provider contract documents the deliberate divergence from the execute-time inline fallback.
+
+### Changed
+
+- **`/pwk-setup` installs six canonical roles**; `--all-roles` covers all five reviewers, the count now derived from the role list. The design reviewer ships at judgment tier (`max_turns: 40`, no `thinking`) and is not a fast-tier role; bare `--fast-model` still hints only smell/hazard.
+
 ## [2.11.1] - 2026-10-15
 
 ### Fixed
@@ -602,7 +613,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Bash guard during brainstorm/plan** — `bash` tool calls are restricted to a read-only allowlist (grep, find, cat, git status/log/diff, etc.). Destructive commands (rm, mv, install, git mutations, sudo, editors) are hard-blocked.
 
-[Unreleased]: https://github.com/yinloo-ola/pi-workflow-kit/compare/v2.11.1...HEAD
+[Unreleased]: https://github.com/yinloo-ola/pi-workflow-kit/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/yinloo-ola/pi-workflow-kit/compare/v2.11.1...v2.12.0
 [2.11.1]: https://github.com/yinloo-ola/pi-workflow-kit/compare/v2.11.0...v2.11.1
 [2.11.0]: https://github.com/yinloo-ola/pi-workflow-kit/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/yinloo-ola/pi-workflow-kit/compare/v2.9.0...v2.10.0
