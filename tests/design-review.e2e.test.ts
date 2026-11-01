@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ROLE_NAMES, createCommandContext, createExtensionHarness } from "./helpers";
+import { ROLE_NAMES, createCommandContext, createExtensionHarness, readRole } from "./helpers";
 import { applyFastModelHint } from "../extensions/workflow-guard";
 
 /**
@@ -106,12 +106,7 @@ describe("design review (feature E2E)", () => {
   });
 
   it("keeps the reviewer contract self-contained with six checks and a three-value severity enum", () => {
-    const { frontmatter, body } = (() => {
-      const content = read(REVIEWER);
-      const match = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-      if (!match) throw new Error("design reviewer has invalid frontmatter");
-      return { frontmatter: match[1], body: match[2] };
-    })();
+    const { frontmatter, body } = readRole("pwk-design-reviewer");
 
     expect(frontmatter).toMatch(/^name: pwk-design-reviewer$/m);
     expect(frontmatter).toMatch(/^tools: read, grep, find, ls, bash$/m);
