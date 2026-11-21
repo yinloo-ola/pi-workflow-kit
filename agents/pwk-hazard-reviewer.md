@@ -39,6 +39,7 @@ For each item below, write `[SAFE]` (1-line justification) or `[TRIGGERED]` (con
 5. **Query/command interpolation** — raw variables merged into SQL or shell (injection)
 6. **Unrestricted uploads / temp flooding** — uploads to local temp without limits or `finally` cleanup
 7. **Silent swallowing loops** — background workers catching/suppressing exceptions without logging/back-off
+8. **Repo contract violations** — changed code contradicting the packet's `## Repo Rules Digest`: persistence, migration, or external contracts (schemas, payloads, state machines)
 
 Also check the design doc’s `## Production-risk areas`, if any.
 

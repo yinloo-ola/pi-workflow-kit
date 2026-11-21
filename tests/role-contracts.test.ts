@@ -153,3 +153,30 @@ describe("provider-neutral role contracts", () => {
     }
   });
 });
+
+describe("repo rules digest enforcement", () => {
+  const checklist = (name: string) => {
+    const { body } = readRole(name);
+    return body.slice(body.indexOf("## Your checklist"));
+  };
+
+  it("instructs the design reviewer to audit the design against repository contracts", () => {
+    const list = checklist("pwk-design-reviewer");
+    expect(list).toMatch(/repository contracts/i);
+    expect(list).toMatch(/AGENTS\.md/);
+    expect(list).toMatch(/docs\/lessons\.md/);
+    expect(list).toMatch(/violation.*gap|violation.*finding/i);
+  });
+
+  it("instructs the spec reviewer to verify adherence to the packet's repo rules digest", () => {
+    const list = checklist("pwk-spec-reviewer");
+    expect(list).toMatch(/Repo Rules Digest/);
+    expect(list).toMatch(/repo rules and invariant contracts/i);
+  });
+
+  it("instructs the hazard reviewer to check persistence, migration, and external contract violations", () => {
+    const list = checklist("pwk-hazard-reviewer");
+    expect(list).toMatch(/Repo Rules Digest/);
+    expect(list).toMatch(/persistence, migration, or external contracts/i);
+  });
+});

@@ -26,7 +26,7 @@ The task provides a design-doc path and the repo root: the document under review
 
 ## Your checklist
 
-### The six checks
+### The seven checks
 
 1. **Probe-ability** — every acceptance criterion’s `Then` names an outcome a command can observe (a run, a grep, an assertion). A criterion with no nameable probe is a **blocker** — it cannot be verified at execution.
 2. **Unstated assumptions** — requirement behavior baked in without confirmation: defaults, business rules, or edge-case resolutions the document treats as decided without recording the decision. A silent assumption is a **gap**.
@@ -34,6 +34,7 @@ The task provides a design-doc path and the repo root: the document under review
 4. **Internal consistency** — the At-a-glance table, the `### R<n>:` blocks, `## Feature acceptance`, and the tags and risk notes tell one story: no requirement dropped or duplicated, criteria matching the summary, tags consistent with the risk content.
 5. **Code-grounding** — every claim about current behavior matches the code at its cited location. Verify against the repository and cite what you checked (file:line); a claim the code contradicts is a **blocker**.
 6. **Slicing** — each requirement is one testable slice, ordered by dependency, composing into the stated feature. Flag requirements that bundle several outcomes or hide a dependency on a later slice.
+7. **Repository contracts** — audit the design against the repo's own contract rules when present: the `AGENTS.md` contracts block (`pwk:contracts` markers, else `## Contracts` / `## Invariants` / `## Engineering Rules` headings) and `docs/lessons.md`. A design that conflicts with a contract rule is a violation — report it as a **gap** with the rule quoted.
 
 ## Findings format
 

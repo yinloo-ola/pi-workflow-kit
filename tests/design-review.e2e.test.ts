@@ -22,7 +22,7 @@ import { applyFastModelHint } from "../extensions/workflow-guard";
  * installs it unhinted beside the other five; (3) the brainstorm flow carries a
  * step 8 whose reference owns the spawn-or-skip ladder (enumerate first, provider,
  * any generic spawn, record-unavailable — never inline) and the resolve loop with
- * its three dispositions; (4) the reviewer contract is self-contained — six checks,
+ * its three dispositions; (4) the reviewer contract is self-contained — seven checks,
  * numbered findings with a three-value severity enum, reporting without editing.
  */
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -105,7 +105,7 @@ describe("design review (feature E2E)", () => {
     expect(ref).toMatch(/leaf/i);
   });
 
-  it("keeps the reviewer contract self-contained with six checks and a three-value severity enum", () => {
+  it("keeps the reviewer contract self-contained with seven checks and a three-value severity enum", () => {
     const { frontmatter, body } = readRole("pwk-design-reviewer");
 
     expect(frontmatter).toMatch(/^name: pwk-design-reviewer$/m);

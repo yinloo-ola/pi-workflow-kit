@@ -37,3 +37,5 @@ For each acceptance criterion, point to the code and the test that satisfy it. A
 | 1 | <verdict> | file:line (code), file:line (test) |
 
 Verdict per requirement: `covered | gap | scope-creep` — `covered` = every criterion has covering code and a test; `gap` = a criterion lacks code or a test; `scope-creep` = the code does more than the criteria specify. Findings elaborate on every non-`covered` row; an all-`covered` table still ends with the explicit `No findings` line.
+
+Where the packet carries a `## Repo Rules Digest`, verify the implementation and tests adhere to its repo rules and invariant contracts; a violation is a **gap** with the rule quoted.
