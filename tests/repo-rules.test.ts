@@ -60,11 +60,11 @@ describe("AGENTS.md contract extraction", () => {
     const digest = extractRepoRules(
       project({
         "AGENTS.md":
-          "# AGENTS.md\n\n## Contracts\n\n- Rule one.\n\n### Migration detail\n\nDeeper heading content stays.\n\n## Other\n\n- Not a contract.\n\n## Invariants\n\n- Invariant rule.\n",
+          "# AGENTS.md\n\n## Contracts\n\n- Rule one.\n\n### Migration detail\n\nDeeper heading content stays.\n\n## Other\n\n- Not a contract.\n\n## Invariants\n\n- Invariant rule.\n\n## Engineering Rules\n\n- Engineering rule.\n",
       }),
     );
     expect(digest).toBe(
-      "### Repository Contracts\n\n- Rule one.\n\n### Migration detail\n\nDeeper heading content stays.\n\n- Invariant rule.",
+      "### Repository Contracts\n\n- Rule one.\n\n### Migration detail\n\nDeeper heading content stays.\n\n- Invariant rule.\n\n- Engineering rule.",
     );
   });
 
@@ -128,5 +128,14 @@ describe("digest bounds", () => {
     expect(Buffer.byteLength(digest, "utf8")).toBeLessThanOrEqual(4096);
     expect(digest.endsWith(NOTICE)).toBe(true);
     expect(digest.match(/x/g)?.length ?? 0).toBeLessThan(4100);
+  });
+
+  it("never wraps the slice when a pathological cap sits below the notice size", () => {
+    const digest = extractRepoRules(
+      project({ "docs/lessons.md": "# Lessons Learned\n\n- A sufficiently long lesson rule body to exceed the tiny cap.\n" }),
+      { maxBytes: 50 },
+    );
+    expect(Buffer.byteLength(digest, "utf8")).toBeLessThanOrEqual(50);
+    expect(digest.endsWith(NOTICE)).toBe(true);
   });
 });

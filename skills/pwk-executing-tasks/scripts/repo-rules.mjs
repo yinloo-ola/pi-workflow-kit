@@ -134,8 +134,9 @@ export function extractContracts(text) {
 /** Cut at a UTF-8 character boundary so a mid-character slice never enters the digest. */
 function cutToBytes(text, budget) {
   const buffer = Buffer.from(text, "utf8");
-  if (buffer.length <= budget) return text;
-  let end = budget;
+  const limit = Math.max(0, budget); // a pathological cap below zero empties content, never wraps the slice
+  if (buffer.length <= limit) return text;
+  let end = limit;
   while (end > 0 && (buffer[end] & 0xc0) === 0x80) end -= 1;
   return buffer.subarray(0, end).toString("utf8");
 }
