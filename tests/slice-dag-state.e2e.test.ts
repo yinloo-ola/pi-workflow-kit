@@ -132,7 +132,8 @@ describe("slice DAG state (feature E2E)", () => {
     expect(readFileSync(progressPath, "utf8")).toContain(`Overview hash: ${current}`);
 
     // A second worktree, dirtied, resolves alongside the main tree with the topic in flight.
-    const second = join(dir, "wt2");
+    const second = join(dirname(dir), "wt2");
+    temporary.push(second);
     expect(git(["worktree", "add", "-q", second, "-b", "wt2"], dir).status).toBe(0);
     writeFileSync(join(second, "noise.txt"), "dirty");
     const resolved = run(resolver, [], dir);
@@ -147,7 +148,9 @@ describe("slice DAG state (feature E2E)", () => {
       { slug: "2026-11-21-demo-epic", leaves: [{ leaf: "dep-slice", phase: "e2e-written" }] },
     ]);
     expect(other.dirtyCount).toBeGreaterThanOrEqual(1);
-    expect(main.dirtyCount).toBe(0);
+    // Main carries exactly the drift this scenario created: the tampered overview plus
+    // the claimed (uncommitted) progress file — the resolver sees both.
+    expect(main.dirtyCount).toBe(2);
     expect(other.branch).toBe("wt2");
   });
 
