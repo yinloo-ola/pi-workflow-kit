@@ -44,6 +44,16 @@ describe("single-doc: merged design doc (R1)", () => {
     expect(read("skills/pwk-brainstorming/SKILL.md")).toMatch(/pwk-executing-tasks/);
   });
 
+  it("treats repo-required contracts as what, not how (repo-rules-digest R4)", () => {
+    expect(bs).toMatch(/Repo-required contracts are "what"/);
+    expect(bs).toMatch(/SQL DDL/);
+    expect(bs).toMatch(/state machines/);
+    expect(bs).toMatch(/internal helper signatures/i);
+    const skill = read("skills/pwk-brainstorming/SKILL.md");
+    expect(skill).toMatch(/persistence contracts/);
+    expect(skill).toMatch(/SQL DDL/);
+  });
+
   it("should hand off to executing-tasks (no plan phase in between)", () => {
     const skill = read("skills/pwk-brainstorming/SKILL.md");
     expect(skill).not.toMatch(/pwk-writing-plans/);

@@ -99,6 +99,14 @@ describe("design validator CLI", () => {
     valid(design(requirement(), `${feature}\n### Feature review: ${tag}`));
   });
 
+  it("accepts repo-required contract sections (DDL blocks, error-contract tables) alongside requirements", () => {
+    const contracts = requirement(
+      1,
+      "### Checkpoints: none\n### Review: skip\n\n### Persistence contract\n\n```sql\nCREATE TABLE orders (\n  id BIGINT PRIMARY KEY\n);\n```\n\n### API error contract\n\n| Code | When | Payload |\n|---|---|---|\n| `409` | duplicate order | `{\"error\":\"duplicate_order\"}` |",
+    );
+    valid(design(contracts));
+  });
+
   it("accepts multiple requirements, risk notes, Setup, and narrative context", () => {
     valid(
       design(
