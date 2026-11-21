@@ -20,16 +20,12 @@ const executing = join(root, "skills/pwk-executing-tasks");
 const slices = join(executing, "scripts/slices.mjs");
 const sliceProgress = join(executing, "scripts/slice-progress.mjs");
 const resolver = join(root, "skills/pwk-status/scripts/worktree-status.mjs");
-const repoOverview = join(
-  root,
-  "docs/plans/2026-11-21-repo-contract-awareness-epic-slicing/overview.md",
-);
+const repoOverview = join(root, "docs/plans/2026-11-21-repo-contract-awareness-epic-slicing/overview.md");
 const temporary: string[] = [];
 
 const run = (script: string, args: string[], cwd: string) =>
   spawnSync("node", [script, ...args], { cwd, encoding: "utf8", timeout: 30000 });
-const git = (args: string[], cwd: string) =>
-  spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000 });
+const git = (args: string[], cwd: string) => spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000 });
 
 function fixture(): string {
   const dir = mkdtempSync(join(tmpdir(), "pwk slice dag e2e "));
@@ -114,20 +110,32 @@ describe("slice DAG state (feature E2E)", () => {
     expect(claimed).toContain("Slice: dep-slice");
     expect(claimed).toContain("Feature phase: e2e-written");
     expect(claimed).toMatch(/^\| 1 \| ⬜ \| dependent behavior \| — \| — \|$/m);
-    const expected = createHash("sha256").update(readFileSync(join(topic, "overview.md"))).digest("hex");
+    const expected = createHash("sha256")
+      .update(readFileSync(join(topic, "overview.md")))
+      .digest("hex");
     expect(claimed).toContain(`Overview hash: ${expected}`);
 
     // Any overview byte drift fails verification naming both hashes.
     writeFileSync(join(topic, "overview.md"), `${overview}\n`);
-    const drifted = run(sliceProgress, ["verify-hash", "--file", progressPath, "--overview", join(topic, "overview.md")], dir);
+    const drifted = run(
+      sliceProgress,
+      ["verify-hash", "--file", progressPath, "--overview", join(topic, "overview.md")],
+      dir,
+    );
     expect(drifted.status).toBe(1);
     expect(drifted.stdout).toContain(expected);
-    const current = createHash("sha256").update(readFileSync(join(topic, "overview.md"))).digest("hex");
+    const current = createHash("sha256")
+      .update(readFileSync(join(topic, "overview.md")))
+      .digest("hex");
     expect(drifted.stdout).toContain(current);
     expect(current).not.toBe(expected);
 
     // The sanctioned re-baseline.
-    const repin = run(sliceProgress, ["update-hash", "--file", progressPath, "--overview", join(topic, "overview.md")], dir);
+    const repin = run(
+      sliceProgress,
+      ["update-hash", "--file", progressPath, "--overview", join(topic, "overview.md")],
+      dir,
+    );
     expect(repin.status).toBe(0);
     expect(readFileSync(progressPath, "utf8")).toContain(`Overview hash: ${current}`);
 

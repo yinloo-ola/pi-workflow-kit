@@ -20,10 +20,8 @@ afterEach(() => {
   for (const path of temporary.splice(0)) rmSync(path, { recursive: true, force: true });
 });
 
-const git = (args: string[], cwd: string) =>
-  spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000 });
-const run = (cwd: string) =>
-  spawnSync("node", [helper], { cwd, encoding: "utf8", timeout: 30000 });
+const git = (args: string[], cwd: string) => spawnSync("git", args, { cwd, encoding: "utf8", timeout: 30000 });
+const run = (cwd: string) => spawnSync("node", [helper], { cwd, encoding: "utf8", timeout: 30000 });
 
 /** A parent directory holding a seeded repository (worktrees land beside it, never inside). */
 function parent(): string {
@@ -67,9 +65,7 @@ describe("worktree-status.mjs", () => {
     const other = state.worktrees.find((w: { path: string }) => w.path === second);
     expect(main.branch).toBe("main");
     expect(main.dirtyCount).toBe(0);
-    expect(main.topics).toEqual([
-      { slug: "2026-11-21-demo", leaves: [{ leaf: "a", phase: "e2e-written" }] },
-    ]);
+    expect(main.topics).toEqual([{ slug: "2026-11-21-demo", leaves: [{ leaf: "a", phase: "e2e-written" }] }]);
     expect(other.branch).toBe("wt2");
     expect(other.dirtyCount).toBeGreaterThanOrEqual(1);
     expect(other.topics).toEqual(main.topics);
@@ -119,9 +115,7 @@ describe("worktree-status.mjs", () => {
     writeFileSync(join(dir, "uncommitted.txt"), "dirty");
     const state = JSON.parse(run(dir).stdout);
     const main = state.worktrees.find((w: { path: string }) => w.path === dir);
-    expect(main.topics).toEqual([
-      { slug: "2026-11-21-demo", leaves: [{ leaf: "a", phase: "e2e-written" }] },
-    ]);
+    expect(main.topics).toEqual([{ slug: "2026-11-21-demo", leaves: [{ leaf: "a", phase: "e2e-written" }] }]);
     expect(main.dirtyCount).toBeGreaterThanOrEqual(1);
 
     const bare = mkdtempSync(join(tmpdir(), "pwk wt bare "));

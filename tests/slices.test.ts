@@ -35,8 +35,7 @@ const graph = (rows: string) => `## Slice graph
 |----|------------|-------------|
 ${rows}`;
 
-const run = (args: string[]) =>
-  spawnSync("node", [helper, ...args], { encoding: "utf8", timeout: 10000 });
+const run = (args: string[]) => spawnSync("node", [helper, ...args], { encoding: "utf8", timeout: 10000 });
 
 function fileFor(text: string): string {
   const dir = mkdtempSync(join(tmpdir(), "pwk slices unit "));
@@ -62,7 +61,9 @@ describe("parseSlices", () => {
   });
 
   it("splits multi-dependency cells on commas", () => {
-    const parsed = parseSlices(overview(graph("| dep-slice | root-slice, other | suite |\n| root-slice | | suite |\n| other | — | suite |\n")));
+    const parsed = parseSlices(
+      overview(graph("| dep-slice | root-slice, other | suite |\n| root-slice | | suite |\n| other | — | suite |\n")),
+    );
     expect(parsed.graph.find((row) => row.id === "dep-slice")?.dependsOn).toEqual(["root-slice", "other"]);
   });
 
@@ -84,9 +85,7 @@ describe("parseSlices", () => {
     ]);
 
     const headerless = parseSlices(overview("## Slice graph\n\nprose only"));
-    expect(headerless.errors).toEqual([
-      expect.objectContaining({ message: expect.stringMatching(/no table header/) }),
-    ]);
+    expect(headerless.errors).toEqual([expect.objectContaining({ message: expect.stringMatching(/no table header/) })]);
   });
 });
 
@@ -98,7 +97,12 @@ describe("validateGraph", () => {
 
   it("names unknown dependencies, self-dependencies, duplicate ids, and empty ids", () => {
     const parsed = parseSlices(
-      overview(graph("| root-slice | ghost | suite |\n| dep-slice | dep-slice | suite |\n| dep-slice | — | suite |\n| | — | suite |\n"), "1. root-slice — r\n2. dep-slice — d\n3. x — x"),
+      overview(
+        graph(
+          "| root-slice | ghost | suite |\n| dep-slice | dep-slice | suite |\n| dep-slice | — | suite |\n| | — | suite |\n",
+        ),
+        "1. root-slice — r\n2. dep-slice — d\n3. x — x",
+      ),
     );
     const messages = validateGraph(parsed.roster, parsed.graph).map((e) => e.message);
     expect(messages).toContainEqual(expect.stringMatching(/unknown depends_on "ghost"/));
@@ -122,7 +126,10 @@ describe("validateGraph", () => {
 
   it("flags a roster order where an id precedes its own dependency", () => {
     const parsed = parseSlices(
-      overview(graph("| dep-slice | root-slice | suite |\n| root-slice | — | suite |\n"), "1. dep-slice — d\n2. root-slice — r"),
+      overview(
+        graph("| dep-slice | root-slice | suite |\n| root-slice | — | suite |\n"),
+        "1. dep-slice — d\n2. root-slice — r",
+      ),
     );
     const messages = validateGraph(parsed.roster, parsed.graph).map((e) => e.message);
     expect(messages).toContainEqual(expect.stringMatching(/"dep-slice" precedes its dependency "root-slice"/));
@@ -157,7 +164,9 @@ describe("slices.mjs CLI", () => {
   });
 
   it("restricts the ready set to ids whose dependencies are all done", () => {
-    const path = fileFor(overview(graph("| a | — | suite |\n| b | a | suite |\n| c | a, b | suite |\n"), "1. a — x\n2. b — y\n3. c — z"));
+    const path = fileFor(
+      overview(graph("| a | — | suite |\n| b | a | suite |\n| c | a, b | suite |\n"), "1. a — x\n2. b — y\n3. c — z"),
+    );
     const report = JSON.parse(run([path, "--json", "--done", "a"]).stdout);
     expect(report.ready).toEqual(["b"]);
   });

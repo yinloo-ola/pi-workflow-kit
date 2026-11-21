@@ -257,6 +257,25 @@ if (status && /does not unlock/i.test(status.contractContent)) {
 } else if (status) {
   fail("pwk-status: must state it does not unlock the guard");
 }
+// 02-slice-dag-state R4 — the overlay step must route through the kit resolver and carry
+// its render contract, so cross-worktree topics stay visible without hand-run git.
+if (status?.contractContent.includes("scripts/worktree-status.mjs")) {
+  ok("pwk-status: wires the worktree overlay through scripts/worktree-status.mjs");
+} else if (status) {
+  fail("pwk-status: missing the scripts/worktree-status.mjs overlay step");
+}
+if (status && /dirty<n>/.test(status.contractContent) && /topics: <slug\(phase\)/.test(status.contractContent)) {
+  ok("pwk-status: pins the overlay render line (branch, dirty count, topics with phases)");
+} else if (status) {
+  fail(
+    "pwk-status: the overlay step must pin the render line `<path> — <branch> · dirty<n> · topics: <slug(phase), …>`",
+  );
+}
+if (status && /topics toward[^.]*roll-up/.test(status.contractContent)) {
+  ok("pwk-status: folds cross-worktree topics into the roll-up");
+} else if (status) {
+  fail("pwk-status: the overlay step must count other worktrees' topics toward the roll-up");
+}
 // pwk-code-review must claim it is unlocked.
 const crSkill = loadSkills().find((s) => s.name === "pwk-code-review");
 if (crSkill && /unlocked/i.test(crSkill.contractContent)) {
@@ -285,6 +304,25 @@ else fail("pwk-brainstorming: missing the `## Parts (build order)` roster headin
 if (bs && /^\s*\d+\.\s*<leaf>\s*—\s*<one-line scope>\s*$/m.test(bs.contractContent))
   ok("pwk-brainstorming: pins the roster item shape (`N. <leaf> — <one-line scope>)`");
 else fail("pwk-brainstorming: missing the roster item shape `N. <leaf> — <one-line scope>`");
+// 02-slice-dag-state R4 — the slice-graph table header is a two-consumer contract (the
+// validator parses it; the resolver's phases ride on the roster slugs it names), so any
+// overview carrying a `## Slice graph` section must use the pinned header shape.
+const GRAPH_HEADER_RE = /## Slice graph\s*\n\s*\n\| id \| depends_on \| verify_mode \|/;
+const planFiles = existsSync(join(root, "docs/plans"))
+  ? readdirSync(join(root, "docs/plans"), { recursive: true }).map(String)
+  : [];
+const overviews = planFiles.filter((f) => f.endsWith("overview.md"));
+const graphOverviews = overviews.filter((f) =>
+  readFileSync(join(root, "docs/plans", f), "utf8").includes("## Slice graph"),
+);
+const malformedGraphs = graphOverviews.filter(
+  (f) => !GRAPH_HEADER_RE.test(readFileSync(join(root, "docs/plans", f), "utf8")),
+);
+if (malformedGraphs.length === 0) {
+  ok(`slice graph header shape pinned across ${graphOverviews.length} overview(s) carrying a graph`);
+} else {
+  fail(`slice graph header drift (expected "| id | depends_on | verify_mode |"): ${malformedGraphs.join(", ")}`);
+}
 if (et && /reuse/i.test(et.contractContent) && /umbrella/i.test(et.contractContent))
   ok("pwk-executing-tasks: documents branch reuse for umbrella later parts");
 else fail("pwk-executing-tasks: missing umbrella branch-reuse note");

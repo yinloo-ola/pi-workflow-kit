@@ -86,7 +86,10 @@ export function parseSlices(text) {
         const dependsOn =
           dependsOnCell === "" || dependsOnCell === "—"
             ? []
-            : dependsOnCell.split(",").map((id2) => id2.trim()).filter(Boolean);
+            : dependsOnCell
+                .split(",")
+                .map((id2) => id2.trim())
+                .filter(Boolean);
         const verifyMode = verifyCell === "" || verifyCell === "—" ? "suite" : verifyCell;
         if (!VERIFY_MODES.includes(verifyMode)) {
           errors.push({
@@ -207,57 +210,62 @@ const isMain = (() => {
 if (isMain) main();
 
 function main() {
-const { values, positionals } = (() => {
-  try {
-    return parseArgs({
-      args: process.argv.slice(2),
-      allowPositionals: true,
-      options: {
-        json: { type: "boolean" },
-        done: { type: "string" },
-      },
-    });
-  } catch (error) {
-    fail(error.message);
-  }
-})();
-
-if (positionals.length !== 1) {
-  fail("usage: slices.mjs <overview.md> [--json] [--done id1,id2]");
-}
-const path = positionals[0];
-let text;
-try {
-  text = readFileSync(path, "utf8");
-} catch (error) {
-  fail(`cannot read ${path}: ${error.message}`);
-}
-
-const parsed = parseSlices(text);
-const errors = [...parsed.errors, ...validateGraph(parsed.roster, parsed.graph)];
-if (errors.length > 0) {
-  if (values.json) {
-    console.log(JSON.stringify({ ok: false, errors }));
-  } else {
-    for (const error of errors) {
-      console.error(`slices.mjs: ${path}:${error.line}: ${error.message}`);
+  const { values, positionals } = (() => {
+    try {
+      return parseArgs({
+        args: process.argv.slice(2),
+        allowPositionals: true,
+        options: {
+          json: { type: "boolean" },
+          done: { type: "string" },
+        },
+      });
+    } catch (error) {
+      fail(error.message);
     }
+  })();
+
+  if (positionals.length !== 1) {
+    fail("usage: slices.mjs <overview.md> [--json] [--done id1,id2]");
   }
-  process.exit(1);
-}
+  const path = positionals[0];
+  let text;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (error) {
+    fail(`cannot read ${path}: ${error.message}`);
+  }
 
-if (!values.json) process.exit(0);
+  const parsed = parseSlices(text);
+  const errors = [...parsed.errors, ...validateGraph(parsed.roster, parsed.graph)];
+  if (errors.length > 0) {
+    if (values.json) {
+      console.log(JSON.stringify({ ok: false, errors }));
+    } else {
+      for (const error of errors) {
+        console.error(`slices.mjs: ${path}:${error.line}: ${error.message}`);
+      }
+    }
+    process.exit(1);
+  }
 
-const done = new Set((values.done ?? "").split(",").map((id) => id.trim()).filter(Boolean));
-console.log(
-  JSON.stringify({
-    ok: true,
-    errors: [],
-    slices: parsed.graph.map(({ id, dependsOn, verifyMode }) => ({ id, dependsOn, verifyMode })),
-    order: parsed.roster.map((item) => item.slug),
-    ready: parsed.graph
-      .filter((row) => !done.has(row.id) && row.dependsOn.every((dep) => done.has(dep)))
-      .map((row) => row.id),
-  }),
-);
+  if (!values.json) process.exit(0);
+
+  const done = new Set(
+    (values.done ?? "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean),
+  );
+  console.log(
+    JSON.stringify({
+      ok: true,
+      errors: [],
+      slices: parsed.graph.map(({ id, dependsOn, verifyMode }) => ({ id, dependsOn, verifyMode })),
+      order: parsed.roster.map((item) => item.slug),
+      ready: parsed.graph
+        .filter((row) => !done.has(row.id) && row.dependsOn.every((dep) => done.has(dep)))
+        .map((row) => row.id),
+    }),
+  );
 }

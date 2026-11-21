@@ -5,7 +5,7 @@ description: "Show all active pipeline topics and their phase/progress. Use when
 
 # Status
 
-Report on in-flight pipelines in this working tree (a worktree has its own `docs/plans/`, so run status in each). Read-only: this skill **does not unlock the guard**, so it runs fine inside the design read-only phase — invoke the next phase's skill yourself if you want source edits (the guard follows the skill).
+Report on in-flight pipelines in this working tree (a worktree has its own `docs/plans/`; the overlay step resolves siblings). Read-only: this skill **does not unlock the guard**, so it runs fine inside the design read-only phase — invoke the next phase's skill yourself if you want source edits (the guard follows the skill).
 
 Any command or tool recipe in this skill is an example, not the requirement — when your host grants a better tool for an operation (a sandboxed batch executor — e.g. `codemode` on pi ≥ 1.0.0 — a structured file API), use the better tool and treat the recipe as a fallback; the only exact exceptions are this kit's `scripts/` helpers and plain `git` invocations, whose deterministic output is the point.
 
@@ -33,7 +33,8 @@ Any command or tool recipe in this skill is an example, not the requirement — 
    - roster-only (named in the overview, no artifacts) → `not started`
    - no parseable `Feature phase` line → `execute` (with tally if parseable).
 3. **Group by umbrella** — for each `overview.md`, read its **`## Parts (build order)`** roster (the heading and the `N. <part> — <scope>` item shape are lint-pinned) and roll the parts up by state (the overview carries no status): done, in-flight (design, execute, review, ship-paused, awaiting setup), not-started. A part at the feature-E2E notice (`e2e-written`) rolls up as execute — a routing moment, not a bucket of its own. Print one roll-up line — `<topic> (umbrella): n done · n in-flight · n not-started` — and when every part is `done` append `— all parts done, ready for /skill:pwk-finalizing`; a `done` single-leaf topic gets the same hint. Once the topic finalizes its folder — overview included — is disposed, so it no longer appears here. Topics without an overview print flat.
-4. Print a compact table, grouped under any umbrellas, e.g.:
+4. **Worktree overlay** — resolve sibling worktrees with the kit helper `node "<skill-dir>/scripts/worktree-status.mjs"` (no arguments; JSON: each worktree's path, branch (null when detached), bare flag, dirty line count, and active topics with leaf phases — fed by both `<leaf>-progress.md` and the epic `progress-<leaf>.md`). For each worktree beyond the current one, print one indented line — `<path> — <branch> · dirty<n> · topics: <slug(phase), …>` — and count its topics toward their topic's roll-up in step 3, so sibling-worktree slices stay in-flight here too.
+5. Print a compact table, grouped under any umbrellas, e.g.:
 
    ```text
    payments-revamp (umbrella): 1 done · 2 in-flight · 1 not-started

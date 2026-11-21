@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +31,9 @@ Goal: prove claiming.
 2. dep-slice — the dependent
 `;
 
-const designText = (extra = "## Feature acceptance\n\n- Given the epic, When the slice ships, Then it works.\n\n### Feature review: auto\n") => `# Design: dep-slice
+const designText = (
+  extra = "## Feature acceptance\n\n- Given the epic, When the slice ships, Then it works.\n\n### Feature review: auto\n",
+) => `# Design: dep-slice
 
 ## Requirements
 
@@ -83,7 +85,7 @@ describe("slice-progress.mjs claim", () => {
     expect(text).toContain(`Overview hash: ${sha(join(dir, "overview.md"))}`);
     expect(text).toMatch(/^\| 1 \| ⬜ \| first slice \| — \| — \|$/m);
     expect(text).toMatch(/^\| 2 \| ⬜ \| second slice \| — \| — \|$/m);
-    expect(text).toMatch(/^\| 2 \| second slice \|  \|  \|  \|$/m);
+    expect(text).toMatch(/^\| 2 \| second slice \| {2}\| {2}\| {2}\|$/m);
     expect(text).toContain("## Deviation records");
     expect(text).toContain("## Code digest");
   });

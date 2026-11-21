@@ -96,9 +96,7 @@ const worktrees = listWorktrees().map((worktree) => {
     branch: worktree.branch,
     bare: worktree.bare,
     detached: worktree.detached,
-    dirtyCount: scannable
-      ? git(["-C", worktree.path, "status", "--porcelain"]).split("\n").filter(Boolean).length
-      : 0,
+    dirtyCount: scannable ? git(["-C", worktree.path, "status", "--porcelain"]).split("\n").filter(Boolean).length : 0,
     topics: scannable ? topicsFor(worktree.path) : [],
   };
 });

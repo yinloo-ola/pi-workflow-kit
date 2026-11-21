@@ -108,14 +108,10 @@ function claim(topicDir, id, branch) {
   const headings = requirementHeadings(design);
   if (headings.length === 0) fail(`${designPath}: no ### R<n>: requirement headings`);
 
-  const phase = hasHeading(design, "## Feature acceptance")
-    ? "e2e-written"
-    : `implementing (0/${headings.length})`;
+  const phase = hasHeading(design, "## Feature acceptance") ? "e2e-written" : `implementing (0/${headings.length})`;
   const setup = hasHeading(design, "## Setup") ? "pending" : "n/a";
   const now = new Date().toISOString();
-  const rows = headings.map(
-    (heading) => `| ${heading.n} | ⬜ | ${escapeCell(heading.name)} | — | — |`,
-  );
+  const rows = headings.map((heading) => `| ${heading.n} | ⬜ | ${escapeCell(heading.name)} | — | — |`);
   const summary = headings.map((heading) => `| ${heading.n} | ${escapeCell(heading.name)} |  |  |  |`);
   const body = `# Progress: ${id}
 
@@ -233,5 +229,5 @@ if (command === "claim") {
   }
   updateHash(values.file, values.overview);
 } else {
-  fail('unknown command — expected claim, verify-hash, or update-hash');
+  fail("unknown command — expected claim, verify-hash, or update-hash");
 }
