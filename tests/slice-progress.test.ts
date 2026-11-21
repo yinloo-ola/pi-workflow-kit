@@ -137,6 +137,14 @@ describe("slice-progress.mjs claim", () => {
     expect(headingFree.stderr).toMatch(/no .*R/);
   });
 
+  it("refuses a design or overview that is not valid UTF-8", () => {
+    const dir = topic();
+    writeFileSync(join(dir, "dep-slice-design.md"), Buffer.from([0xff, 0xfe, 0x00, 0x41]));
+    const result = run(["claim", "--topic-dir", dir, "--id", "dep-slice"]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/not valid UTF-8/);
+  });
+
   it("refuses symlinked inputs and an unwritable topic directory", () => {
     const real = topic();
     const linked = mkdtempSync(join(tmpdir(), "pwk slice progress link "));

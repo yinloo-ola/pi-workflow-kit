@@ -61,7 +61,7 @@ export function parseSlices(text) {
     if (lines[i] === GRAPH_HEADING) {
       if (heading !== -1) {
         errors.push({ line: i + 1, message: `duplicate "${GRAPH_HEADING}" section` });
-      } else if (heading === -1) {
+      } else {
         heading = i;
       }
     }
@@ -70,7 +70,7 @@ export function parseSlices(text) {
     const end = lines.findIndex((line, i) => i > heading && line.startsWith("## "));
     const stop = end === -1 ? lines.length : end;
     const header = lines.findIndex((line, i) => i > heading && i < stop && line.trim() === GRAPH_HEADER);
-    if (header === -1 || header >= stop) {
+    if (header === -1) {
       errors.push({ line: heading + 1, message: `graph section has no table header "${GRAPH_HEADER}"` });
     } else {
       for (let i = header + 1; i < stop; i += 1) {
