@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { constants, lstatSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { extractRepoRules } from "./repo-rules.mjs";
 
 class PacketError extends Error {}
 
@@ -304,12 +305,16 @@ function build(args) {
   const { criteria, acceptance, notes } = evidence(design, headings, region, args);
   const span = `${base}..${head}`;
   const pathspec = ["--", ".", ":(glob,exclude)**/*-review-packet*.md"];
+  // Repo rules (AGENTS.md contracts + docs/lessons.md bullets) ride ahead of the diff so
+  // fresh-context reviewers see the invariants before the code; absent rules add nothing.
+  const repoRules = extractRepoRules(project);
   const sections = [
     ["Commits", git(project, "log", "--oneline", "--no-decorate", span)],
     ["Changed files", git(project, "diff", "--no-ext-diff", "--no-textconv", "--stat", span, ...pathspec)],
     ["Acceptance criteria (verbatim from the design doc)", criteria],
     ["Feature acceptance (verbatim)", acceptance],
     ["Production-risk notes (verbatim, if any)", notes],
+    ...(repoRules ? [["Repo Rules Digest", repoRules]] : []),
     ["Diff", git(project, "diff", "--no-ext-diff", "--no-textconv", "--no-color", span, ...pathspec)],
   ];
   const label = args.scope === "feature" ? "feature review" : `requirement R${args.requirement} review`;

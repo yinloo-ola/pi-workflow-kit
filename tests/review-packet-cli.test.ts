@@ -152,13 +152,26 @@ afterEach(() => {
 });
 
 describe("review packet CLI", () => {
-  it("imports only Node builtins and documents its path rules in --help", () => {
-    const source = readFileSync(helper, "utf8");
-    const specifiers = [...source.matchAll(/from\s+"([^"]+)"/g)].map((match) => match[1]);
-    expect(specifiers.length, "the helper imports something").toBeGreaterThan(0);
-    for (const specifier of specifiers) {
-      expect(specifier.startsWith("node:"), `${specifier} must be a Node builtin`).toBe(true);
-    }
+  it("imports only Node builtins, directly or via same-directory siblings, and documents its path rules in --help", () => {
+    // A relative specifier may only reach a sibling script in the same directory, and each
+    // sibling is checked the same way, transitively — the zero-dependency guarantee stays whole.
+    const checked = new Set<string>();
+    const assertBuiltins = (file: string) => {
+      if (checked.has(file)) return;
+      checked.add(file);
+      const source = readFileSync(file, "utf8");
+      for (const match of source.matchAll(/from\s+"([^"]+)"/g)) {
+        const specifier = match[1];
+        if (specifier.startsWith("node:")) continue;
+        expect(
+          specifier.startsWith("./"),
+          `${specifier} in ${file} must be a Node builtin or a same-directory sibling`,
+        ).toBe(true);
+        assertBuiltins(join(dirname(file), specifier));
+      }
+    };
+    assertBuiltins(helper);
+    expect(checked.size, "the helper imports something").toBeGreaterThan(0);
     const help = spawnSync("node", [helper, "--help"], { encoding: "utf8" });
     expect(help.status).toBe(0);
     expect(help.stdout).toMatch(/Node/);
@@ -182,6 +195,15 @@ describe("review packet CLI", () => {
     writeFileSync(f.progress, readFileSync(f.progress, "utf8").replace(`${f.rows[0]}\n`, ""));
     expect(f.run(["--scope", "requirement", "--requirement", "3"]).status).toBe(0);
     expect(f.run().status).not.toBe(0);
+  });
+
+  it("omits the Repo Rules Digest when the project carries no repo rules", () => {
+    const f = fixture();
+    const result = f.run();
+    expect(result.status).toBe(0);
+    const packet = readFileSync(f.packet, "utf8");
+    expect(packet).not.toContain("## Repo Rules Digest");
+    expect(packet).toContain("## Diff");
   });
 
   it("builds exact sections and verbatim evidence using only the Requirements Commit column", () => {

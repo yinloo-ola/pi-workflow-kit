@@ -176,6 +176,10 @@ describe("repo rules feature acceptance (E2E)", () => {
     const diff = packet.indexOf("## Diff");
     expect(digest, "packet carries a Repo Rules Digest section").toBeGreaterThan(0);
     expect(digest, "the digest precedes the diff").toBeLessThan(diff);
+    expect(
+      packet.slice(digest, diff).match(/^## /gm),
+      "the digest immediately precedes the diff",
+    ).toHaveLength(1);
     expect(packet).toContain("- Never drop a column without a two-step migration.");
     expect(packet).toContain("- All SQL migrations must be strictly additive.");
     expect(packet, "small digest is not truncated").not.toContain("[Truncated:");
