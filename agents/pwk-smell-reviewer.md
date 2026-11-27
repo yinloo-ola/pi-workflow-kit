@@ -30,11 +30,19 @@ The task provides a review packet: the diff under review plus the acceptance cri
 
 ### Code smells
 
-Review the changed code and affected files against the assigned requirement and feature scope. Flag only smells that require large refactors risky to the requirement; everything else is for the main agent to fix.
+Review the changed code and affected files against the assigned requirement and feature scope. Be ambitious about structural simplification — do not stop at "this could be a bit cleaner"; look for restructurings that preserve behavior while making the implementation dramatically simpler.
 
-- Shallow modules (interface nearly as complex as implementation)
-- Duplication
-- Missing seams or premature abstraction
-- Poor naming, magic values, dead code
+- Is there a code-judo move that would delete whole branches, helpers, or layers from this change rather than rearrange them?
+- A file crossing the 1,000-line threshold because of this diff — flag it by default and ask whether it should be decomposed first.
+- Ad-hoc conditionals or special-case branches bolted onto unrelated flows instead of a dedicated abstraction
+- Copy-pasted logic or a bespoke helper where the codebase already has a canonical utility for the job
+- A near-duplicate of an existing helper introduced where reusing the canonical one would do
+- An abstraction not earning its keep — thin wrappers, pass-through helpers, or seams added before they are needed
+- Feature logic leaking into shared paths, or implementation details leaking through APIs — push it to the layer that owns the concept
+- Unnecessary casts, `any`/`unknown`, or optional params that obscure the real invariant; silent fallbacks papering over an unclear boundary
+- Poor naming, magic values, or dead code that makes the changed code harder to scan
+- Direct, boring code beats clever or magical code.
+
+Prioritize findings in this order: structural regressions, missed dramatic simplifications, spaghetti-growth increases, boundary/abstraction/type problems, file-size and decomposition, modularity, legibility. Prefer a few high-conviction structural findings over a long list of cosmetic notes.
 
 Include file and line evidence for each finding. If there are no findings, report `No findings` explicitly.
