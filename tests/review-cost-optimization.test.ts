@@ -44,7 +44,10 @@ describe("review cost optimization feature (E2E)", () => {
     }
     for (const name of FAST_ROLES) {
       const { frontmatter } = splitRole(name);
-      expect(frontmatter, name).toMatch(/^thinking: low$/m);
+      // The smell reviewer carries the thermo-nuclear standard and gets the higher
+      // thinking budget; the hazard checklist stays on the fast tier.
+      const thinking = name === "pwk-smell-reviewer" ? "medium" : "low";
+      expect(frontmatter, name).toMatch(new RegExp(`^thinking: ${thinking}$`, "m"));
       expect(frontmatter, name).toMatch(/^max_turns: 20$/m);
       expect(frontmatter, name).toMatch(/^# model: /m);
       expect(frontmatter, name).not.toMatch(/^model: \S/m);
