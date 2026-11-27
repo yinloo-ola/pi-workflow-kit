@@ -1118,6 +1118,19 @@ for (const [role, rolePath, sentence] of ALIGNED_WITH_ROLES) {
     fail(`${role}: checklist item drifted out of ${CODE_REVIEW_SKILL} (${short})`);
   else ok(`${role}: checklist item aligned in ${CODE_REVIEW_SKILL}`);
 }
+// The smell checklist's retired sentences must not survive anywhere in the role contract —
+// a re-run of the swap that keeps an old bullet (or the old scoping sentence) just to keep
+// a stale pin green would silently restore the pre-thermo-nuclear reviewer.
+const smellRole = readFileSync(join(root, "agents/pwk-smell-reviewer.md"), "utf8");
+for (const retired of [
+  "Shallow modules (interface nearly as complex as implementation)",
+  "Missing seams or premature abstraction",
+  "Poor naming, magic values, dead code",
+  "large refactors risky to the requirement",
+]) {
+  if (smellRole.includes(retired)) fail(`agents/pwk-smell-reviewer.md: retired sentence returned (${retired})`);
+  else ok(`agents/pwk-smell-reviewer.md: retired sentence stays retired`);
+}
 // The three sanctioned divergences must still read as the design describes them.
 const SANCTIONED_DIVERGENCES = [
   [
