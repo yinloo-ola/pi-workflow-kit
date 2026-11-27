@@ -75,6 +75,12 @@ const CASES: Record<string, string> = {
 /** A git repo whose content and metadata are fixed, so its hashes are reproducible. */
 const GIT_ENV = {
   ...process.env,
+  // Isolate the fixture commits from the running user's git config — a global
+  // commit.gpgsign, trailer template, or signing hook changes the hashes and
+  // breaks the byte-identical golden comparison.
+  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_SYSTEM: "/dev/null",
+  GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: "fixture",
   GIT_AUTHOR_EMAIL: "fixture@local",
   GIT_COMMITTER_NAME: "fixture",
