@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-11-27
+
+### Changed
+
+- **The smell review runs on a thermo-nuclear maintainability standard.** The `pwk-smell-reviewer` checklist is replaced by a compressed structural-simplification standard — code-judo restructurings, the 1,000-line threshold, spaghetti-growth and boundary policing, abstractions not earning their keep, few high-conviction findings over nit lists — replacing the shallow-modules/duplication/seams/naming bullets. The inline `pwk-code-review` smell step mirrors the same bullets, and skill-lint pins the five shared sentences (plus the retired ones, against reintroduction) line-completely across both files. The role ships `thinking: medium` (hazard stays `low`); its name, review tag, and the `--fast-model` wiring are unchanged.
+- **The packet fixture isolates its git config.** `tests/node-helpers.test.ts` builds its reproducible fixture repo with `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_SYSTEM` pointed at `/dev/null`, so a contributor's global gitconfig (signing, trailers) can no longer change the fixture hashes and break the byte-identical golden comparison.
+
 ## [2.12.0] - 2026-11-01
 
 ### Added
