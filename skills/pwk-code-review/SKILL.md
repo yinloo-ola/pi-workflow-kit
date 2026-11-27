@@ -26,10 +26,15 @@ Any command or tool recipe in this skill is an example, not the requirement — 
    Verdict per requirement: `covered | gap | scope-creep` — `covered` = every criterion has covering code and a test; `gap` = a criterion lacks code or a test; `scope-creep` = the code does more than the criteria specify; findings elaborate on every non-`covered` row, and an all-`covered` table needs no elaboration.
 
 4. **🧹 Code smells — fix these directly:** review the changed code and affected files against the requirement and feature scope, then fix what you find.
-   - Shallow modules (interface nearly as complex as implementation)
-   - Duplication
-   - Missing seams or premature abstraction
-   - Poor naming, magic values, dead code
+   - Is there a code-judo move that would delete whole branches, helpers, or layers from this change rather than rearrange them?
+   - A file pushed past 1,000 lines by this diff — decompose first.
+   - Ad-hoc conditionals or special-case branches bolted onto unrelated flows instead of a dedicated abstraction
+   - Copy-pasted logic or a bespoke helper where the codebase already has a canonical utility for the job
+   - Abstractions not earning their keep — thin wrappers or pass-throughs
+   - Feature logic leaking into shared paths — move it to the owning layer
+   - Unnecessary casts, `any`/`unknown`, or optional params that obscure the real invariant
+   - Poor naming, magic values, or dead code that makes the changed code harder to scan
+   Prefer a few high-conviction structural findings over a long list of cosmetic notes
    Apply the fix, re-run the full suite (must stay green), and commit. Only a smell that requires a refactor large enough to risk the requirement is **flagged** instead of applied.
 
 5. **⚠️ Production hazard check** — audit the changed code against the high-risk hazards. For each, write `[SAFE]` (1-line justification) or `[TRIGGERED]` (concrete mitigation):
@@ -49,7 +54,7 @@ Any command or tool recipe in this skill is an example, not the requirement — 
 
 - **Tracing and spec alignment are the core** — they catch what tests miss: untested branches, missing criteria, scope creep.
 - **Fix smells in place; flag everything else.** Keep the review scoped — the goal is polish on the requirement that just landed, not a redesign pass.
-- **Be proportional** — a one-function change doesn't need the depth of a batch pipeline; a `Review: inline` tag was a deliberate call at design approval — keep the review focused and don't second-guess it.
+- **Be proportional** — a one-function change doesn't need batch-pipeline depth; an `inline` tag was a deliberate design-time call — keep the review focused.
 
 ## After the review
 

@@ -1045,10 +1045,28 @@ const ALIGNED_WITH_ROLES = [
   [
     "pwk-smell-reviewer",
     "agents/pwk-smell-reviewer.md",
-    "Shallow modules (interface nearly as complex as implementation)",
+    "Is there a code-judo move that would delete whole branches, helpers, or layers from this change rather than rearrange them?",
   ],
-  ["pwk-smell-reviewer", "agents/pwk-smell-reviewer.md", "Missing seams or premature abstraction"],
-  ["pwk-smell-reviewer", "agents/pwk-smell-reviewer.md", "Poor naming, magic values, dead code"],
+  [
+    "pwk-smell-reviewer",
+    "agents/pwk-smell-reviewer.md",
+    "Copy-pasted logic or a bespoke helper where the codebase already has a canonical utility for the job",
+  ],
+  [
+    "pwk-smell-reviewer",
+    "agents/pwk-smell-reviewer.md",
+    "Poor naming, magic values, or dead code that makes the changed code harder to scan",
+  ],
+  [
+    "pwk-smell-reviewer",
+    "agents/pwk-smell-reviewer.md",
+    "Ad-hoc conditionals or special-case branches bolted onto unrelated flows instead of a dedicated abstraction",
+  ],
+  [
+    "pwk-smell-reviewer",
+    "agents/pwk-smell-reviewer.md",
+    "Prefer a few high-conviction structural findings over a long list of cosmetic notes",
+  ],
   [
     "pwk-hazard-reviewer",
     "agents/pwk-hazard-reviewer.md",
