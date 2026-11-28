@@ -403,6 +403,18 @@ if (/<topic>-<id>/.test(finalizeEpic)) {
 } else {
   fail("pwk-finalizing: missing the slice-worktree cleanup (<topic>-<id> naming)");
 }
+// 03-epic-execution-finalize R4 — the epic is born in brainstorming and visible in status.
+const umbrellaDoc = readFileSync(join(skillsDir, "pwk-brainstorming/references/umbrella.md"), "utf8");
+if (/multi-PR/.test(umbrellaDoc) && umbrellaDoc.includes("## Slice graph") && /verify_mode/.test(umbrellaDoc)) {
+  ok("pwk-brainstorming/umbrella: pins the epic birth (multi-PR opt-in, ## Slice graph, verify_mode)");
+} else {
+  fail("pwk-brainstorming/umbrella: missing the epic variant (multi-PR opt-in writing the ## Slice graph)");
+}
+if (status?.contractContent.includes("progress-<leaf>.md")) {
+  ok("pwk-status: pairs both progress namings (<leaf>-progress.md or progress-<leaf>.md)");
+} else if (status) {
+  fail("pwk-status: missing the both-namings phase pairing (progress-<leaf>.md)");
+}
 if (fin && /umbrella/i.test(fin.contractContent) && /every topic/i.test(fin.contractContent))
   ok("pwk-finalizing: disposes the overview + every part for an umbrella (one PR)");
 else fail("pwk-finalizing: missing umbrella dispose-all note");
@@ -1740,7 +1752,7 @@ console.log("skill word budgets:");
     ["pwk-brainstorming/SKILL.md", 2430],
     ["pwk-brainstorming/references/design-format.md", 1439],
     ["pwk-brainstorming/references/design-review.md", 401],
-    ["pwk-brainstorming/references/umbrella.md", 303],
+    ["pwk-brainstorming/references/umbrella.md", 432],
     ["pwk-code-review/SKILL.md", 1098],
     ["pwk-executing-tasks/SKILL.md", 3173],
     ["pwk-executing-tasks/references/epic.md", 657],
@@ -1748,7 +1760,7 @@ console.log("skill word budgets:");
     ["pwk-executing-tasks/references/resume.md", 494],
     ["pwk-executing-tasks/references/review.md", 668],
     ["pwk-finalizing/SKILL.md", 1806],
-    ["pwk-status/SKILL.md", 986],
+    ["pwk-status/SKILL.md", 1108],
     ["pwk-walkthrough/SKILL.md", 643],
   ]);
 

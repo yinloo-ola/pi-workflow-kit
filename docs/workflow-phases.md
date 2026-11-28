@@ -46,6 +46,7 @@ Write boundary: only `docs/plans/` is writable. Source files are hard-blocked.
 - Per-requirement checkpoints/reviews are **opt-in** — they fire only for requirements the design doc tags (default off); see [Proportionality](#proportionality).
 - **Regression check after each commit** — run the full existing suite to catch cross-requirement regressions immediately. The feature E2E stays red until the last requirement and is gated only at the ship checkpoint (the old integration gate folds into it).
 - Progress tracked in `docs/plans/<date>-<topic>/<leaf>-progress.md` (feature phase + requirement checklist); the execution summary's **Evidence rows** pair plain words with a pointer — no requirement is ✅ without one.
+- **Epic mode (opt-in):** a topic whose `overview.md` carries a `## Slice graph` table executes as an epic — the pwk-executing-tasks epic reference owns the loop: claim the next ready slice (`depends_on` gating over done progress files), fork one branch and worktree per slice, gate each slice's ship on its graph row (`verify_mode`), hard-stop on overview-hash drift at claim-resume and before landing, and land each slice into the epic branch at its ship checkpoint. Finalizing disposes the folder once and lands the epic branch itself — split finalization.
 
 No write restrictions. All tools available.
 

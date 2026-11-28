@@ -28,17 +28,18 @@ const BUDGETS: Record<string, number> = {
   "skills/pwk-brainstorming/SKILL.md": 2430,
   "skills/pwk-brainstorming/references/design-format.md": 1439,
   "skills/pwk-brainstorming/references/design-review.md": 401,
-  "skills/pwk-brainstorming/references/umbrella.md": 303,
+  "skills/pwk-brainstorming/references/umbrella.md": 432,
   "skills/pwk-code-review/SKILL.md": 1098,
   "skills/pwk-executing-tasks/SKILL.md": 3173,
+  "skills/pwk-executing-tasks/references/epic.md": 657,
   "skills/pwk-executing-tasks/references/progress-format.md": 1107,
   "skills/pwk-executing-tasks/references/resume.md": 494,
   "skills/pwk-executing-tasks/references/review.md": 668,
   "skills/pwk-finalizing/SKILL.md": 1806,
-  "skills/pwk-status/SKILL.md": 986,
+  "skills/pwk-status/SKILL.md": 1108,
   "skills/pwk-walkthrough/SKILL.md": 643,
 };
-const CORPUS_CEILING = 14730;
+const CORPUS_CEILING = 16030;
 const PROBE_DIR = "tests/evals/skill-slimming";
 const RULE_LABELS = ["E1:", "E2:", "E3:", "E4:", "E5:"];
 
@@ -88,7 +89,7 @@ function runValidator(report: string) {
 describe("skill slimming (feature E2E)", () => {
   it("keeps every loadable skill file and the corpus inside the recorded budgets", () => {
     const files = Object.keys(BUDGETS);
-    expect(files.length, "twelve loadable markdown files").toBe(12);
+    expect(files.length, "thirteen loadable markdown files").toBe(13);
     let total = 0;
     for (const rel of files) {
       const count = words(read(rel));
