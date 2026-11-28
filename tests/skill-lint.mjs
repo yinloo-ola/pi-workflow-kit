@@ -330,6 +330,26 @@ if (et && /umbrella/i.test(et.contractContent) && /next part/i.test(et.contractC
   ok("pwk-executing-tasks: suggests finalize or brainstorm-next keyed on the overview roster");
 else fail("pwk-executing-tasks: missing umbrella post-gate suggestion logic");
 const fin = loadSkills().find((s) => s.name === "pwk-finalizing");
+// 03-epic-execution-finalize R1 — the executing skill routes graph-bearing overviews into
+// the epic loop, and the loop's fork recipe is pinned (worktree per slice branch, adopt
+// never duplicate) so a drifted recipe fails loudly instead of adding a second worktree.
+const epicReference = join(skillsDir, "pwk-executing-tasks", "references/epic.md");
+if (et?.contractContent.includes("references/epic.md") && et.contractContent.includes("## Slice graph")) {
+  ok("pwk-executing-tasks: routes graph-bearing overviews into references/epic.md");
+} else if (et) {
+  fail("pwk-executing-tasks: missing the ## Slice graph detection routing into references/epic.md");
+}
+const epicText = existsSync(epicReference) ? readFileSync(epicReference, "utf8") : "";
+if (/worktree add -b <topic>-<id>/.test(epicText) && /adopt/i.test(epicText)) {
+  ok("epic.md: pins the fork recipe (worktree add -b <topic>-<id>, adopt never duplicate)");
+} else {
+  fail("epic.md: missing the fork recipe (worktree add -b <topic>-<id> with adopt-if-exists)");
+}
+if (epicText.includes("claimable") && /progress-<id>\.md/.test(epicText)) {
+  ok("epic.md: pins the claimable composition (done set over progress-<id>.md, unclaimed filter)");
+} else {
+  fail("epic.md: missing the claimable recipe (done set + ready minus claimed, progress-<id>.md naming)");
+}
 if (fin && /umbrella/i.test(fin.contractContent) && /every topic/i.test(fin.contractContent))
   ok("pwk-finalizing: disposes the overview + every part for an umbrella (one PR)");
 else fail("pwk-finalizing: missing umbrella dispose-all note");
@@ -1670,6 +1690,7 @@ console.log("skill word budgets:");
     ["pwk-brainstorming/references/umbrella.md", 303],
     ["pwk-code-review/SKILL.md", 1098],
     ["pwk-executing-tasks/SKILL.md", 3173],
+    ["pwk-executing-tasks/references/epic.md", 447],
     ["pwk-executing-tasks/references/progress-format.md", 1107],
     ["pwk-executing-tasks/references/resume.md", 494],
     ["pwk-executing-tasks/references/review.md", 668],
