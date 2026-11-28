@@ -379,6 +379,30 @@ if (/picks the landing/.test(epicShip) && /<topic>/.test(epicShip)) {
 } else {
   fail("epic.md: missing the landing menu (the human picks the landing into <topic>)");
 }
+// 03-epic-execution-finalize R3 — split finalization: finalizing discovers the inverted
+// epic naming, cross-checks the graph fail-closed, notes the split landings, and cleans
+// up the slice worktrees.
+const finalizeEpic = fin?.contractContent ?? "";
+if (/progress-<id>\.md/.test(finalizeEpic)) {
+  ok("pwk-finalizing: discovers progress-<id>.md alongside *-progress.md");
+} else {
+  fail("pwk-finalizing: missing the progress-<id>.md discovery (epic slices are invisible to the gate)");
+}
+if (finalizeEpic.includes("## Slice graph") && /naming the id/.test(finalizeEpic)) {
+  ok("pwk-finalizing: cross-checks the slice graph fail-closed (per-id progress, unstarted blocks)");
+} else {
+  fail("pwk-finalizing: missing the graph-aware cross-check (one progress-<id>.md per graph id)");
+}
+if (/already happened/.test(finalizeEpic) && /epic branch/.test(finalizeEpic)) {
+  ok("pwk-finalizing: notes split landings and applies the menu to the epic branch");
+} else {
+  fail("pwk-finalizing: missing the split-landing merge note (per-slice landings already happened)");
+}
+if (/<topic>-<id>/.test(finalizeEpic)) {
+  ok("pwk-finalizing: cleans up each slice worktree ../<repo>-<topic>-<id>");
+} else {
+  fail("pwk-finalizing: missing the slice-worktree cleanup (<topic>-<id> naming)");
+}
 if (fin && /umbrella/i.test(fin.contractContent) && /every topic/i.test(fin.contractContent))
   ok("pwk-finalizing: disposes the overview + every part for an umbrella (one PR)");
 else fail("pwk-finalizing: missing umbrella dispose-all note");
