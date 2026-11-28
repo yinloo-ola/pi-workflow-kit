@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-11-27
+
+### Added
+
+- **Repo contracts reach fresh-context reviewers.** A dependency-free helper (`repo-rules.mjs`) extracts a bounded digest of `docs/lessons.md` bullets and `AGENTS.md` contract blocks (comment markers, or `## Contracts` / `## Invariants` / `## Engineering Rules` headings; 120-line/4096-byte cap with a truncation notice), and `build-review-packet.mjs` embeds it as a `## Repo Rules Digest` immediately before the diff. The design, spec, and hazard reviewer roles audit against it, and brainstorming treats repo-required persistence and external contracts (SQL DDL, index tables, payload schemas, state machines) as design-doc "what" while internal recipes, helper signatures, and test lists stay excluded.
+- **The epic: opt-in multi-PR DAG execution with worktree conflict isolation** (ADRs 0014/0015). A `## Slice graph` table in the topic overview — ids, `depends_on` edges, `verify_mode` — opts a topic into epic mode: `slices.mjs` parses and validates the graph (named, line-referenced errors) and reports a ready set over a done set; `slice-progress.mjs` claims `progress-<id>.md` files pinned by the SHA-256 of the overview bytes (`verify-hash` hard-stops on drift, `update-hash` is the sanctioned re-baseline); `worktree-status.mjs` resolves every sibling worktree's git state and in-flight topics as JSON, feeding a new pwk-status overlay; `references/epic.md` owns the loop — claim the next ready slice, fork a branch and worktree per slice, gate the ship on the graph row's verify mode, re-verify the hash before landing, land each slice into the epic branch at its ship checkpoint. `pwk-finalizing` gains graph-aware fail-closed gates and split finalization, brainstorming can birth epics at split approval, `pwk-status` pairs both progress namings, and the review-packet helper accepts either naming.
+
 ## [2.13.0] - 2026-11-27
 
 ### Changed
