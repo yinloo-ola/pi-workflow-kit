@@ -131,11 +131,12 @@ describe("epic execution and split finalization (feature E2E)", () => {
   });
 
   it.skipIf(!existsSync(join(topicFolder, "overview.md")))(
-    "dogfoods the loop: this slice is claimed, hash-pinned, and executing on its own branch (skips once the topic folder is disposed)",
+    "dogfoods the loop: claimed, hash-pinned, on the slice branch or landed into the epic branch (skips once the topic folder is disposed)",
     () => {
       const progress = join(topicFolder, `progress-${sliceId}.md`);
       expect(existsSync(progress)).toBe(true);
-      expect(readFileSync(progress, "utf8")).toContain(`Slice: ${sliceId}`);
+      const text = readFileSync(progress, "utf8");
+      expect(text).toContain(`Slice: ${sliceId}`);
       const verified = run(sliceProgress, [
         "verify-hash",
         "--file",
@@ -144,7 +145,22 @@ describe("epic execution and split finalization (feature E2E)", () => {
         join(topicFolder, "overview.md"),
       ]);
       expect(verified.status).toBe(0);
-      expect(branch()).toBe(sliceBranch);
+      // During execution the session sits on the slice branch; after landing it sits on
+      // the epic branch with the slice's commits as ancestors.
+      const current = branch();
+      expect([sliceBranch, topicBranch]).toContain(current);
+      if (current === topicBranch) {
+        const commits = [
+          ...text.matchAll(/^\| \d+ \| ✅ \|[^|]+\| — \| ([0-9a-f]{7,40}(?:\s+[0-9a-f]{7,40})*) \|$/gm),
+        ].flatMap((match) => match[1].split(/\s+/));
+        expect(commits.length).toBeGreaterThan(0);
+        for (const sha of commits) {
+          expect(
+            spawnSync("git", ["merge-base", "--is-ancestor", sha, "HEAD"], { cwd: root, encoding: "utf8" }).status,
+            `${sha} must be an ancestor after landing`,
+          ).toBe(0);
+        }
+      }
     },
   );
 });
