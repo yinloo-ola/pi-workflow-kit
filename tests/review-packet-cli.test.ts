@@ -152,6 +152,23 @@ afterEach(() => {
 });
 
 describe("review packet CLI", () => {
+  it("accepts the inverted epic progress naming (progress-<leaf>.md) beside the design", () => {
+    // 03-epic-execution-finalize: an epic slice's progress file is progress-<id>.md; the
+    // packet helper must pair it with <id>-design.md exactly as it pairs the leaf naming,
+    // writing the same <leaf>-review-packet.md destination.
+    const f = fixture();
+    const epicProgress = join(f.topic, "progress-demo.md");
+    writeFileSync(epicProgress, f.progressText);
+    const result = spawnSync(
+      "node",
+      [helper, "--project", f.project, "--design", f.design, "--progress", epicProgress, "--scope", "feature"],
+      { cwd: f.outside, encoding: "utf8" },
+    );
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(existsSync(join(f.topic, "demo-review-packet.md"))).toBe(true);
+  });
+
   it("imports only Node builtins, directly or via same-directory siblings, and documents its path rules in --help", () => {
     // A relative specifier may only reach a sibling script in the same directory, and each
     // sibling is checked the same way, transitively — the zero-dependency guarantee stays whole.

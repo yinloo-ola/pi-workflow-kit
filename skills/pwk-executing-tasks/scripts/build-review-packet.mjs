@@ -126,8 +126,11 @@ function paths(args) {
     throw new PacketError("design must be docs/plans/<topic>/<leaf>-design.md in an active topic");
   }
   const leaf = basename(design).slice(0, -"-design.md".length);
-  if (!leaf || progress !== join(dirname(design), `${leaf}-progress.md`)) {
-    throw new PacketError("progress must be the matching <leaf>-progress.md beside the design");
+  // An epic slice's progress file uses the inverted name (progress-<id>.md) — either
+  // naming pairs with the design doc; the destination packet stays <leaf>-review-packet.md.
+  const progressNames = [`${leaf}-progress.md`, `progress-${leaf}.md`].map((name) => join(dirname(design), name));
+  if (!leaf || !progressNames.includes(progress)) {
+    throw new PacketError("progress must be the matching <leaf>-progress.md (or progress-<leaf>.md) beside the design");
   }
   for (const directory of [
     join(project, "docs"),
