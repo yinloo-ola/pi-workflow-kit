@@ -350,6 +350,35 @@ if (epicText.includes("claimable") && /progress-<id>\.md/.test(epicText)) {
 } else {
   fail("epic.md: missing the claimable recipe (done set + ready minus claimed, progress-<id>.md naming)");
 }
+// 03-epic-execution-finalize R2 — the ship side: verify routes per the graph row, the drift
+// re-verify before landing, review scoped to the slice, and the landing menu.
+const epicShip = epicText;
+if (
+  /verify_mode/.test(epicShip) &&
+  epicShip.includes("`suite`") &&
+  epicShip.includes("`e2e`") &&
+  epicShip.includes("`none`") &&
+  /full check/.test(epicShip)
+) {
+  ok("epic.md: pins the three verify routes (suite full check, e2e, none)");
+} else {
+  fail("epic.md: missing the verify_mode routes (suite = full check + slice E2E, e2e, none)");
+}
+if (/re-run `verify-hash`/.test(epicShip) && /landing/.test(epicShip)) {
+  ok("epic.md: pins the drift re-verify before landing");
+} else {
+  fail("epic.md: missing the verify-hash re-run before landing");
+}
+if (/feature review/.test(epicShip) && /whole-epic/.test(epicShip)) {
+  ok("epic.md: pins the targeted review (the slice's own review, never whole-epic)");
+} else {
+  fail("epic.md: missing the review positioning (per tag, scoped to the slice, never whole-epic)");
+}
+if (/picks the landing/.test(epicShip) && /<topic>/.test(epicShip)) {
+  ok("epic.md: pins the landing menu into the epic branch");
+} else {
+  fail("epic.md: missing the landing menu (the human picks the landing into <topic>)");
+}
 if (fin && /umbrella/i.test(fin.contractContent) && /every topic/i.test(fin.contractContent))
   ok("pwk-finalizing: disposes the overview + every part for an umbrella (one PR)");
 else fail("pwk-finalizing: missing umbrella dispose-all note");
@@ -1690,7 +1719,7 @@ console.log("skill word budgets:");
     ["pwk-brainstorming/references/umbrella.md", 303],
     ["pwk-code-review/SKILL.md", 1098],
     ["pwk-executing-tasks/SKILL.md", 3173],
-    ["pwk-executing-tasks/references/epic.md", 447],
+    ["pwk-executing-tasks/references/epic.md", 657],
     ["pwk-executing-tasks/references/progress-format.md", 1107],
     ["pwk-executing-tasks/references/resume.md", 494],
     ["pwk-executing-tasks/references/review.md", 668],
