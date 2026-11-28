@@ -67,6 +67,7 @@ Retire rules that no longer apply during finalizing.
 - **An illustrative artifact written in a design doc is a draft — execute it against the real tree before pinning it.** Example scripts composed at design time encode the design's assumptions about layout and paths, and those assumptions are exactly what the real tree contradicts. Run the example once, repair it, and pin the corrected bytes; a design draft promoted straight to a pinned constant ships its assumptions as policy.
 
 - **A helper that writes a structured artifact must parse what it writes, and a test must round-trip it.** Escaping a pipe on write while splitting on every pipe on read produced a table only the writer could read: the next command in the same session failed on the file the helper had just written. Pin the round trip — write, then run a second command against the result — not just the write.
+- **A second artifact naming must reach every pairing seam in the same commit.** A new naming beside an old one (`progress-<id>.md` beside `<leaf>-progress.md`) is only proven swept when the seam that pairs the artifacts accepts both: the packet helper rejected the inverted name until the dogfood own packet assembly hit it. A claim that machinery stays compatible is a claim; a both-namings test at the enforcing seam is the proof.
 
 ## Shell & Subprocess Traps
 
@@ -91,4 +92,4 @@ Retire rules that no longer apply during finalizing.
 
 ## Finalize & Disposal
 
-- **Re-run the full suite after disposal, before merging.** Disposal changes the tree the green suite ran against: pre-finalize checks ran with the topic folder present, and an E2E pinned to a ship-time artifact inside it (the sample progress doc) went red on shipped `main` only after the folder was deleted. Any test asserting an artifact the design marks as ephemeral must also handle the disposed state (skip with the reason in the test name), and the finalize sequence's last gate belongs after the `rm -rf`, not before it.
+- **Re-run the full suite after disposal, before merging.** Disposal changes the tree the green suite ran against: pre-finalize checks ran with the topic folder present, and an E2E pinned to a ship-time artifact inside it (the sample progress doc) went red on shipped `main` only after the folder was deleted. Any test asserting an artifact the design marks as ephemeral must also handle the disposed state (skip with the reason in the test name), and the finalize sequence's last gate belongs after the `rm -rf`, not before it. A test pinning a transient execution state — the current branch, an in-flight file — is the same trap: it must accept the post-transition state (landed, not just disposed) before the transition lands, never after.
